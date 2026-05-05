@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Reservation System</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/sdk/element_sdk_stub.js"></script>
+  <script src="/sdk/data_sdk_rest.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; }
+    body { font-family: 'DM Sans', sans-serif; overflow: hidden; }
+    
+    .font-heading { font-family: 'Playfair Display', Georgia, serif; }
+    .font-body { font-family: 'DM Sans', sans-serif; }
+    
+    /* Layout */
+    #app-wrapper { height: 100%; width: 100%; display: flex; flex-direction: column; overflow: hidden; }
+    #top-nav { flex-shrink: 0; border-bottom: 1px solid rgba(0,0,0,0.1); }
+    .main-content { flex: 1; overflow-y: auto; }
+    
+    /* Animations */
+    .fade-in { animation: fadeIn 0.4s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-up { animation: slideUp 0.5s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .train-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .train-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
+    .pulse-dot { animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .toast-slide { animation: toastIn 0.3s ease-out; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* Forms */
+    input:focus, select:focus { outline: none; box-shadow: 0 0 0 3px rgba(15, 76, 117, 0.2); }
+    input, select { font-family: 'DM Sans', sans-serif; }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #c4c4c4; border-radius: 3px; }
+    
+    /* Utility Classes */
+    .max-w-6xl { max-width: 1280px; margin: 0 auto; }
+    .grid { display: grid; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .px-5 { padding-left: 20px; padding-right: 20px; }
+    .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .py-2-5 { padding-top: 10px; padding-bottom: 10px; }
+    .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .py-4 { padding-top: 16px; padding-bottom: 16px; }
+    .py-6 { padding-top: 24px; padding-bottom: 24px; }
+    .py-8 { padding-top: 32px; padding-bottom: 32px; }
+    .py-12 { padding-top: 48px; padding-bottom: 48px; }
+    .py-16 { padding-top: 64px; padding-bottom: 64px; }
+    .py-24 { padding-top: 96px; padding-bottom: 96px; }
+    .mb-1 { margin-bottom: 4px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mb-4 { margin-bottom: 16px; }
+    .mb-5 { margin-bottom: 20px; }
+    .mb-6 { margin-bottom: 24px; }
+    .mb-10 { margin-bottom: 40px; }
+    .mt-1 { margin-top: 4px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .ml-auto { margin-left: auto; }
+    .rounded-lg { border-radius: 8px; }
+    .rounded-xl { border-radius: 12px; }
+    .rounded-2xl { border-radius: 16px; }
+    .rounded-full { border-radius: 9999px; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-base { font-size: 16px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 20px; }
+    .text-2xl { font-size: 24px; }
+    .text-4xl { font-size: 36px; }
+    .text-5xl { font-size: 48px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .hidden { display: none !important; }
+    .inline { display: inline; }
+    .inline-block { display: inline-block; }
+    .border { border: 1px solid; }
+    .border-b { border-bottom: 1px solid; }
+    .border-t { border-top: 1px solid; }
+    .border-dashed { border-style: dashed; }
+    .w-full { width: 100%; }
+    .h-full { height: 100%; }
+    .flex-1 { flex: 1; }
+    .flex-shrink-0 { flex-shrink: 0; }
+    .cursor-pointer { cursor: pointer; }
+    .transition-colors { transition: background-color 0.2s, color 0.2s; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    
+    @media (max-width: 768px) {
+      .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\:flex { display: flex; }
+      .md\:text-5xl { font-size: 32px; }
+      .md\:py-24 { padding-top: 96px; padding-bottom: 96px; }
+    }
+    
+    @media (max-width: 640px) {
+      .md\:grid-cols-4 { grid-template-columns: 1fr; }
+      .md\:grid-cols-3 { grid-template-columns: 1fr; }
+      .md\:flex { display: flex; }
+      .md\:text-5xl { font-size: 28px; }
+      .md\:py-24 { padding-top: 48px; padding-bottom: 48px; }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="app-wrapper" style="background:#000000;"><!-- Toast Container -->
+   <div id="toast-container" style="position: fixed; top: 16px; right: 16px; z-index: 50; display: flex; flex-direction: column; gap: 8px;"></div><!-- Top Navigation -->
+   <nav id="top-nav" style="background:#0F4C75; border-bottom:1px solid rgba(0,0,0,0.1); position: sticky; top:0; z-index:40;">
+    <div class="max-w-6xl px-4 py-3" style="display: flex; align-items: center; justify-content: space-between;">
+     <div style="display: flex; align-items: center; gap: 12px;">
+      <div style="width:36px; height:36px; background:#D4A843; border-radius:8px; display:flex; align-items:center; justify-content:center;"><i data-lucide="train-front" style="width:20px;height:20px;color:#0F4C75;"></i>
+      </div><span id="nav-title" class="font-heading" style="font-weight:bold; font-size:18px; color:#F4F1EC;">Railway Reservation System</span>
+     </div>
+     <div style="display: flex; gap: 8px; align-items:center;"><button onclick="switchView('home')" class="nav-tab" style="padding:6px 12px; border-radius:6px; background:transparent; color:#F4F1EC; border:none; font-size:14px; font-weight:500; cursor:pointer; transition: background 0.2s;" data-view="home">Home</button> <button onclick="switchView('search')" class="nav-tab" style="padding:6px 12px; border-radius:6px; background:transparent; color:#F4F1EC; border:none; font-size:14px; font-weight:500; cursor:pointer; transition: background 0.2s;" data-view="search">Search</button> <button onclick="switchView('bookings')" class="nav-tab" style="padding:6px 12px; border-radius:6px; background:transparent; color:#F4F1EC; border:none; font-size:14px; font-weight:500; cursor:pointer; transition: background 0.2s;" data-view="bookings">My Bookings</button> <span id="auth-user-label" class="text-sm" style="color:#F4F1EC; opacity:0.9; display:none;"></span> <button id="auth-action-btn" onclick="openAuthModal()" style="padding:6px 12px; border-radius:6px; background:#D4A843; color:#0F4C75; border:none; font-size:14px; font-weight:600; cursor:pointer;">👤 User Registration & Login</button> <button id="auth-logout-btn" onclick="logoutUser()" style="padding:6px 12px; border-radius:6px; background:transparent; color:#F4F1EC; border:1px solid rgba(244,241,236,0.4); font-size:14px; font-weight:500; cursor:pointer; display:none;">Logout</button>
+     </div>
+    </div>
+   </nav><!-- Main Content Area -->
+   <div class="main-content"><!-- HOME VIEW -->
+    <div id="view-home" class="view-panel"><!-- Hero Section -->
+     <div style="background: linear-gradient(135deg, #0F4C75 0%, #1B6FA0 50%, #0F4C75 100%); position: relative; overflow: hidden;">
+      <div style="position: absolute; inset: 0; opacity: 0.1;">
+       <svg width="100%" height="100%" style="display: block;"><defs>
+         <pattern id="grid" width="40" height="40" patternunits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="0.5" />
+         </pattern>
+        </defs> <rect width="100%" height="100%" fill="url(#grid)" />
+       </svg>
+      </div>
+      <div class="max-w-6xl px-4 py-24" style="position: relative; text-align: center;">
+       <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 9999px; background:rgba(212,168,67,0.2); color: #D4A843; font-size: 12px; font-weight: 600; margin-bottom: 24px;"><span class="pulse-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #D4A843;"></span> Live Booking Available
+       </div>
+       <h1 id="hero-heading" class="font-heading slide-up" style="font-size: 48px; font-weight: bold; margin-bottom: 16px; color: #F4F1EC;">Book Your Journey</h1>
+       <p id="hero-subtext" class="slide-up" style="font-size: 20px; margin-bottom: 40px; color: rgba(244,241,236,0.75); animation-delay: 0.1s;">Fast, reliable rail travel across the country</p><!-- Quick Search Box -->
+       <div class="slide-up" style="max-width: 960px; margin: 0 auto; border-radius: 16px; padding: 24px; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.15); animation-delay: 0.2s;">
+        <form id="hero-search-form" style="display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));" onsubmit="event.preventDefault(); heroSearch(); return false;">
+         <div><label style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: rgba(244,241,236,0.7);">From</label> <select id="hero-from" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: rgba(255,255,255,0.15); color: #000000; border: 1px solid rgba(255,255,255,0.2);"> <option value="">Select Station</option> </select>
+         </div>
+         <div><label style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: rgba(244,241,236,0.7);">To</label> <select id="hero-to" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: rgba(255,255,255,0.15); color: #111111; border: 1px solid rgba(255,255,255,0.2);"> <option value="">Select Station</option> </select>
+         </div>
+         <div><label style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: rgba(244,241,236,0.7);">Date</label> <input type="date" id="hero-date" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; background: rgba(255,255,255,0.15); color: #000000; border: 1px solid rgba(255,255,255,0.2);">
+         </div>
+         <div style="display: flex; align-items: flex-end;"><button type="button" onclick="heroSearch()" style="width: 100%; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; background: #D4A843; color: #0F4C75; border: none; cursor: pointer; transition: background 0.2s;"> <i data-lucide="search" style="width:16px;height:16px;"></i> Find Trains </button>
+         </div>
+        </form>
+       </div>
+      </div>
+     </div><!-- Stats Section -->
+     <div class="max-w-6xl px-4" style="margin: -24px auto 40px; position: relative; z-index: 10;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+       <div style="border-radius: 12px; padding: 16px; text-align: center; background: #FFFFFF; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
+        <div class="font-heading" style="font-size: 24px; font-weight: bold; color: #0F4C75;">
+         150+
+        </div>
+        <div style="font-size: 12px; margin-top: 4px; color: #6B7280;">
+         Active Routes
+        </div>
+       </div>
+       <div style="border-radius: 12px; padding: 16px; text-align: center; background: #FFFFFF; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
+        <div class="font-heading" style="font-size: 24px; font-weight: bold; color: #0F4C75;">
+         50+
+        </div>
+        <div style="font-size: 12px; margin-top: 4px; color: #6B7280;">
+         Stations
+        </div>
+       </div>
+       <div style="border-radius: 12px; padding: 16px; text-align: center; background: #FFFFFF; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
+        <div class="font-heading" id="stat-bookings" style="font-size: 24px; font-weight: bold; color: #0F4C75;">
+         0
+        </div>
+        <div style="font-size: 12px; margin-top: 4px; color: #6B7280;">
+         Your Bookings
+        </div>
+       </div>
+       <div style="border-radius: 12px; padding: 16px; text-align: center; background: #FFFFFF; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
+        <div class="font-heading" style="font-size: 24px; font-weight: bold; color: #0F4C75;">
+         99.2%
+        </div>
+        <div style="font-size: 12px; margin-top: 4px; color: #6B7280;">
+         On-Time Rate
+        </div>
+       </div>
+      </div>
+     </div><!-- Popular Routes -->
+     <div class="max-w-6xl mx-auto px-4 pb-12">
+      <h2 class="font-heading" style="font-size: 24px; font-weight: bold; margin-bottom: 24px; color: #0F4C75;">Popular Routes</h2>
+      <div id="popular-routes" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;"></div>
+     </div>
+    </div><!-- SEARCH VIEW -->
+    <div id="view-search" class="view-panel hidden">
+     <div class="max-w-6xl mx-auto px-4 py-8">
+      <h2 class="font-heading" style="font-size: 24px; font-weight: bold; margin-bottom: 24px; color: #0F4C75;">Search Trains</h2>
+      <div style="border-radius: 12px; padding: 20px; margin-bottom: 24px; background: #FFFFFF; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
+       <form id="search-form" style="display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));" onsubmit="event.preventDefault(); performSearch(); return false;">
+        <div><label style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: #6B7280;">From Station</label> <select id="search-from" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;"> <option value="">All Stations</option> </select>
+        </div>
+        <div><label style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: #6B7280;">To Station</label> <select id="search-to" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;"> <option value="">All Stations</option> </select>
+        </div>
+        <div><label style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: #6B7280;">Travel Date</label> <input type="date" id="search-date" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;">
+        </div>
+        <div><label style="display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: #6B7280;">Class</label> <select id="search-class" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;"> <option value="">All Classes</option> <option value="Sleeper">Sleeper</option> <option value="AC 3-Tier">AC 3-Tier</option> <option value="AC 2-Tier">AC 2-Tier</option> <option value="AC First">AC First</option> </select>
+        </div>
+        <div style="display: flex; align-items: flex-end;"><button type="button" onclick="performSearch()" style="width: 100%; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; background: #0F4C75; color: #F4F1EC; border: none; cursor: pointer; transition: background 0.2s;"> <i data-lucide="search" style="width:16px;height:16px;"></i> Search </button>
+        </div>
+       </form>
+      </div>
+      <div id="search-results"></div>
+     </div>
+    </div><!-- BOOKINGS VIEW -->
+    <div id="view-bookings" class="view-panel hidden">
+     <div class="max-w-6xl mx-auto px-4 py-8">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+       <h2 class="font-heading" style="font-size: 24px; font-weight: bold; color: #f1f4f6;">My Bookings</h2>
+       <div style="font-size: 14px; color: #6B7280;" id="booking-count-label">
+        0 bookings
+       </div>
+      </div>
+      <div id="bookings-list"></div>
+     </div>
+    </div>
+   </div><!-- AUTH MODAL -->
+   <div id="auth-modal" class="modal-overlay hidden" style="position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.5);">
+    <div style="border-radius: 16px; max-width: 420px; width: 100%; margin: 0 16px; overflow: hidden; background: #FFFFFF; animation: fadeIn 0.4s ease-out;">
+     <div style="padding: 20px; border-bottom: 1px solid #E5E7EB; background: #0F4C75;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+       <h3 id="auth-modal-title" class="font-heading" style="font-size: 18px; font-weight: bold; color: #F4F1EC;">👤 User Registration & Login</h3><button onclick="closeAuthModal()" style="padding: 4px; border-radius: 6px; color: #F4F1EC; background: transparent; border: none; cursor: pointer;"> <i data-lucide="x" style="width:20px;height:20px;"></i> </button>
+      </div>
+     </div>
+     <div style="padding: 20px;">
+      <form id="auth-form" onsubmit="event.preventDefault(); submitAuth(); return false;">
+       <div style="margin-bottom: 16px;"><label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; color: #374151;">Name</label> <input type="text" id="auth-name" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;" placeholder="Your name">
+       </div>
+       <div style="margin-bottom: 16px;"><label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; color: #374151;">Email</label> <input type="email" id="auth-email" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;" placeholder="email@example.com" required>
+       </div>
+       <div style="margin-bottom: 16px;"><label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; color: #374151;">Password</label> <input type="password" id="auth-password" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;" placeholder="Minimum 6 characters" required>
+       </div><button id="auth-submit-btn" type="submit" style="width: 100%; padding: 12px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; background: #D4A843; color: #0F4C75; border: none; cursor: pointer;">Register</button>
+      </form>
+      <p style="font-size: 14px; margin-top: 12px; color: #6B7280; text-align: center;"><span id="auth-switch-text">Already have an account?</span> <button type="button" onclick="toggleAuthMode()" style="background:transparent; border:none; color:#0F4C75; font-weight:600; cursor:pointer;" id="auth-switch-btn">Login</button></p>
+     </div>
+    </div>
+   </div><!-- BOOKING MODAL -->
+   <div id="booking-modal" class="modal-overlay hidden" style="position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.5);">
+    <div style="border-radius: 16px; max-width: 512px; width: 100%; margin: 0 16px; overflow: hidden; background: #FFFFFF; max-height: 90%; animation: fadeIn 0.4s ease-out;">
+     <div style="padding: 20px; border-bottom: 1px solid #E5E7EB; background: #0F4C75;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+       <h3 class="font-heading" style="font-size: 18px; font-weight: bold; color: #F4F1EC;">Book Ticket</h3><button onclick="closeBookingModal()" style="padding: 4px; border-radius: 6px; color: #F4F1EC; background: transparent; border: none; cursor: pointer; transition: background 0.2s;"> <i data-lucide="x" style="width:20px;height:20px;"></i> </button>
+      </div>
+     </div>
+     <div style="padding: 20px; overflow-y: auto; max-height: 70%;">
+      <div id="modal-train-info" style="margin-bottom: 20px; padding: 16px; border-radius: 12px; background: #F4F1EC;"></div>
+      <form id="booking-form" onsubmit="return false;">
+       <div style="margin-bottom: 16px;"><label for="passenger-name" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; color: #374151;">Passenger Name</label> <input type="text" id="passenger-name" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;" placeholder="Full name" required>
+       </div>
+       <div style="margin-bottom: 16px;"><label for="passenger-email" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; color: #374151;">Email</label> <input type="email" id="passenger-email" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;" placeholder="email@example.com" required>
+       </div>
+       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+        <div><label for="modal-date" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; color: #374151;">Travel Date</label> <input type="date" id="modal-date" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;" required>
+        </div>
+        <div><label for="modal-class" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; color: #374151;">Class</label> <select id="modal-class" style="width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid #E5E7EB;"> <option value="Sleeper">Sleeper — ₹450</option> <option value="AC 3-Tier">AC 3-Tier — ₹1,200</option> <option value="AC 2-Tier">AC 2-Tier — ₹1,800</option> <option value="AC First">AC First — ₹3,200</option> </select>
+        </div>
+       </div>
+       <div style="padding: 12px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; background: #FEF3C7;"><span style="font-size: 14px; font-weight: 500; color: #92400E;">Estimated Fare</span> <span class="font-heading" id="modal-fare" style="font-size: 18px; font-weight: bold; color: #92400E;">₹450</span>
+       </div><button id="confirm-book-btn" onclick="confirmBooking()" style="width: 100%; padding: 12px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; background: #D4A843; color: #0F4C75; border: none; cursor: pointer; transition: background 0.2s;"> <i data-lucide="ticket" style="width:16px;height:16px;"></i> Confirm Booking </button>
+      </form>
+     </div>
+    </div>
+   </div><!-- CANCEL MODAL -->
+   <div id="cancel-modal" class="modal-overlay hidden" style="position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.5);">
+    <div style="border-radius: 16px; max-width: 384px; width: 100%; margin: 0 16px; padding: 24px; background: #FFFFFF; animation: fadeIn 0.4s ease-out;">
+     <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+      <div style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #FEE2E2;"><i data-lucide="alert-triangle" style="width:20px;height:20px;color:#DC2626;"></i>
+      </div>
+      <h3 class="font-heading" style="font-size: 18px; font-weight: bold; color: #374151;">Cancel Booking?</h3>
+     </div>
+     <p style="font-size: 14px; margin-bottom: 20px; color: #6B7280;" id="cancel-modal-text">Are you sure you want to cancel this booking?</p>
+     <div style="display: flex; gap: 12px;"><button onclick="closeCancelModal()" style="flex: 1; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; border: 1px solid #E5E7EB; color: #374151; background: white; cursor: pointer; transition: background 0.2s;">Keep Booking</button> <button id="cancel-confirm-btn" onclick="executeCancellation()" style="flex: 1; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; background: #DC2626; color: #FFFFFF; border: none; cursor: pointer; transition: background 0.2s;">Yes, Cancel</button>
+     </div>
+    </div>
+   </div><!-- Footer -->
+   <footer style="border-top: 1px solid rgba(0,0,0,0.1); padding: 24px 16px; text-align: center; background: #0F4C75; margin-top: auto;">
+    <p style="font-size: 14px; color: rgba(244,241,236,0.6);">© 2025 Railway Reservation System. All journeys are simulated.</p>
+   </footer>
+  </div>
+  <script>
+    // ===== REFERENCE DATA =====
+    const STATIONS = [
+      'New Delhi', 'Mumbai Central', 'Chennai Central', 'Kolkata', 'Bangalore',
+      'Hyderabad', 'Ahmedabad', 'Pune', 'Jaipur', 'Lucknow',
+      'Bhopal', 'Patna', 'Varanasi', 'Goa', 'Chandigarh'
+    ];
+
+    const TRAINS = [
+      { id: 'T001', name: 'Rajdhani Express', from: 'New Delhi', to: 'Mumbai Central', dep: '16:00', arr: '08:30', duration: '16h 30m' },
+      { id: 'T002', name: 'Shatabdi Express', from: 'New Delhi', to: 'Chandigarh', dep: '07:15', arr: '10:45', duration: '3h 30m' },
+      { id: 'T003', name: 'Duronto Express', from: 'Mumbai Central', to: 'Kolkata', dep: '20:00', arr: '22:30', duration: '26h 30m' },
+      { id: 'T004', name: 'Garib Rath', from: 'Chennai Central', to: 'Bangalore', dep: '06:00', arr: '11:30', duration: '5h 30m' },
+      { id: 'T005', name: 'Vande Bharat', from: 'New Delhi', to: 'Varanasi', dep: '06:00', arr: '14:00', duration: '8h 00m' },
+      { id: 'T006', name: 'Tamil Nadu Express', from: 'Chennai Central', to: 'New Delhi', dep: '22:00', arr: '06:30', duration: '32h 30m' },
+      { id: 'T007', name: 'Deccan Queen', from: 'Mumbai Central', to: 'Pune', dep: '07:15', arr: '10:30', duration: '3h 15m' },
+      { id: 'T008', name: 'Howrah Mail', from: 'Chennai Central', to: 'Kolkata', dep: '23:50', arr: '04:00', duration: '28h 10m' },
+      { id: 'T009', name: 'Kerala Express', from: 'New Delhi', to: 'Bangalore', dep: '11:30', arr: '05:00', duration: '17h 30m' },
+      { id: 'T010', name: 'Golden Temple Mail', from: 'Mumbai Central', to: 'Ahmedabad', dep: '21:00', arr: '05:30', duration: '8h 30m' }
+    ];
+
+    const CLASS_FARES = { 'Sleeper': 450, 'AC 3-Tier': 1200, 'AC 2-Tier': 1800, 'AC First': 3200 };
+
+    // ===== APP STATE =====
+    let allBookings = [];
+    let currentBookingTrain = null;
+    let pendingCancelRecord = null;
+    let authMode = 'register';
+    let currentUser = null;
+
+    // ===== DEFAULT CONFIG =====
+    const defaultConfig = {
+      app_title: 'Railway Reservation System',
+      hero_heading: 'Book Your Journey',
+      hero_subtext: 'Fast, reliable rail travel across the country',
+      background_color: '#F4F1EC',
+      surface_color: '#FFFFFF',
+      text_color: '#0F4C75',
+      primary_action_color: '#D4A843',
+      secondary_action_color: '#6B7280'
+    };
+
+    // ===== ELEMENT SDK =====
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        const bg = config.background_color || defaultConfig.background_color;
+        const surface = config.surface_color || defaultConfig.surface_color;
+        const text = config.text_color || defaultConfig.text_color;
+        const primary = config.primary_action_color || defaultConfig.primary_action_color;
+        const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+        const title = config.app_title || defaultConfig.app_title;
+        const heading = config.hero_heading || defaultConfig.hero_heading;
+        const subtext = config.hero_subtext || defaultConfig.hero_subtext;
+
+        // Background
+        document.getElementById('app-wrapper').style.background = bg;
+
+        // Nav
+        const nav = document.getElementById('top-nav');
+        nav.style.background = text;
+        document.getElementById('nav-title').textContent = title;
+        document.getElementById('nav-title').style.color = bg;
+
+        // Hero heading/subtext
+        const hh = document.getElementById('hero-heading');
+        if (hh) { hh.textContent = heading; hh.style.color = bg; }
+        const hs = document.getElementById('hero-subtext');
+        if (hs) hs.textContent = subtext;
+
+        // Primary action buttons
+        document.querySelectorAll('[data-role="primary-btn"]').forEach(btn => {
+          btn.style.background = primary;
+          btn.style.color = text;
+        });
+
+        // Surface cards
+        document.querySelectorAll('[data-role="surface"]').forEach(el => {
+          el.style.background = surface;
+        });
+
+        // Text color headings
+        document.querySelectorAll('.font-heading').forEach(el => {
+          if (!el.closest('#top-nav') && !el.closest('#booking-modal') && !el.closest('#cancel-modal'))
+            el.style.color = text;
+        });
+
+        // Footer
+        const footer = document.querySelector('footer');
+        if (footer) footer.style.background = text;
+
+        // Re-render dynamic content
+        renderPopularRoutes();
+        renderSearchResults();
+        renderBookings();
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+          { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+          { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+          { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+          { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['app_title', config.app_title || defaultConfig.app_title],
+        ['hero_heading', config.hero_heading || defaultConfig.hero_heading],
+        ['hero_subtext', config.hero_subtext || defaultConfig.hero_subtext]
+      ])
+    });
+
+    // ===== DATA SDK =====
+    const dataHandler = {
+      onDataChanged(data) {
+        allBookings = data.filter(d => d.type === 'booking');
+        renderBookings();
+        const statEl = document.getElementById('stat-bookings');
+        if (statEl) statEl.textContent = allBookings.length;
+        const countLabel = document.getElementById('booking-count-label');
+        if (countLabel) countLabel.textContent = allBookings.length + ' booking' + (allBookings.length !== 1 ? 's' : '');
+      }
+    };
+
+    (async () => {
+      const res = await window.dataSdk.init(dataHandler);
+      if (!res.isOk) console.error('Data SDK init failed');
+    })();
+
+    // ===== NAVIGATION =====
+    function switchView(view) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('view-' + view).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        if (tab.dataset.view === view) {
+          tab.style.background = 'rgba(255,255,255,0.15)';
+        } else {
+          tab.style.background = 'transparent';
+        }
+      });
+    }
+
+    // ===== TOAST =====
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgColor = type === 'success' ? '#059669' : type === 'error' ? '#DC2626' : '#D4A843';
+      toast.className = 'toast-slide flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg';
+      toast.style.cssText = `background:${bgColor};color:#FFFFFF;min-width:240px;`;
+      const iconName = type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'info';
+      toast.innerHTML = `<i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i><span class="text-sm font-medium">${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3500);
+    }
+
+    // ===== AUTH =====
+    async function authRequest(path, payload) {
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || 'Request failed');
+      return data;
+    }
+    function loadCurrentUser() {
+      try { return JSON.parse(localStorage.getItem('rrs_current_user') || 'null'); } catch { return null; }
+    }
+    function saveCurrentUser(user) {
+      currentUser = user;
+      if (user) localStorage.setItem('rrs_current_user', JSON.stringify(user));
+      else localStorage.removeItem('rrs_current_user');
+      updateAuthUI();
+    }
+    function updateAuthUI() {
+      const label = document.getElementById('auth-user-label');
+      const actionBtn = document.getElementById('auth-action-btn');
+      const logoutBtn = document.getElementById('auth-logout-btn');
+      if (!label || !actionBtn || !logoutBtn) return;
+      if (currentUser) {
+        label.style.display = '';
+        label.textContent = 'Hi, ' + (currentUser.name || currentUser.email);
+        actionBtn.style.display = 'none';
+        logoutBtn.style.display = '';
+      } else {
+        label.style.display = 'none';
+        label.textContent = '';
+        actionBtn.style.display = '';
+        logoutBtn.style.display = 'none';
+      }
+    }
+    function openAuthModal(mode = 'register') {
+      authMode = mode;
+      syncAuthModal();
+      document.getElementById('auth-modal').classList.remove('hidden');
+      document.getElementById('auth-modal').style.display = 'flex';
+      lucide.createIcons();
+    }
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+      document.getElementById('auth-modal').style.display = '';
+      document.getElementById('auth-form').reset();
+    }
+    function toggleAuthMode() {
+      authMode = authMode === 'register' ? 'login' : 'register';
+      syncAuthModal();
+    }
+    function syncAuthModal() {
+      const isRegister = authMode === 'register';
+      document.getElementById('auth-submit-btn').textContent = isRegister ? 'Register' : 'Login';
+      document.getElementById('auth-switch-text').textContent = isRegister ? 'Already have an account?' : 'New user?';
+      document.getElementById('auth-switch-btn').textContent = isRegister ? 'Login' : 'Register';
+      document.getElementById('auth-name').parentElement.style.display = isRegister ? '' : 'none';
+      document.getElementById('auth-modal-title').textContent = '👤 User Registration & Login';
+    }
+    async function submitAuth() {
+      const name = document.getElementById('auth-name').value.trim();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      if (!email || !email.includes('@')) { showToast('Enter a valid email', 'error'); return; }
+      if (!password || password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
+      try {
+        if (authMode === 'register') {
+          if (!name) { showToast('Please enter your name', 'error'); return; }
+          const data = await authRequest('/api/auth/register', { name, email, password });
+          saveCurrentUser(data.user);
+          showToast('Registration successful', 'success');
+          closeAuthModal();
+        } else {
+          const data = await authRequest('/api/auth/login', { email, password });
+          saveCurrentUser(data.user);
+          showToast('Login successful', 'success');
+          closeAuthModal();
+        }
+      } catch (err) {
+        showToast(err.message || 'Authentication failed', 'error');
+      }
+    }
+    function logoutUser() {
+      saveCurrentUser(null);
+      showToast('Logged out successfully', 'success');
+    }
+
+    // ===== POPULATE SELECTS =====
+    function populateStationSelects() {
+      const selects = ['hero-from', 'hero-to', 'search-from', 'search-to'];
+      selects.forEach(id => {
+        const sel = document.getElementById(id);
+        const firstOpt = sel.options[0];
+        sel.innerHTML = '';
+        sel.appendChild(firstOpt);
+        STATIONS.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s; opt.textContent = s;
+          sel.appendChild(opt);
+        });
+      });
+      // Set default date to today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('hero-date').value = today;
+      document.getElementById('search-date').value = today;
+      document.getElementById('hero-date').min = today;
+      document.getElementById('search-date').min = today;
+    }
+
+    // ===== POPULAR ROUTES =====
+    function renderPopularRoutes() {
+      const container = document.getElementById('popular-routes');
+      const cfg = window.elementSdk.config || defaultConfig;
+      const surface = cfg.surface_color || defaultConfig.surface_color;
+      const text = cfg.text_color || defaultConfig.text_color;
+      const primary = cfg.primary_action_color || defaultConfig.primary_action_color;
+
+      const popular = TRAINS.slice(0, 3);
+      container.innerHTML = popular.map(t => `
+        <div class="train-card rounded-xl p-5 cursor-pointer" style="background:${surface};box-shadow:0 2px 12px rgba(0,0,0,0.06);" onclick="openBookingModal('${t.id}')">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold px-2 py-1 rounded-full" style="background:${primary}22;color:${primary};">${t.id}</span>
+            <span class="text-xs" style="color:#6B7280;">${t.duration}</span>
+          </div>
+          <h3 class="font-heading text-base font-bold mb-3" style="color:${text};">${t.name}</h3>
+          <div class="flex items-center gap-2 text-sm" style="color:#6B7280;">
+            <i data-lucide="map-pin" style="width:14px;height:14px;color:${primary};"></i>
+            <span>${t.from}</span>
+            <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+            <span>${t.to}</span>
+          </div>
+          <div class="flex items-center gap-4 mt-3 text-xs" style="color:#6B7280;">
+            <span>Dep: ${t.dep}</span>
+            <span>Arr: ${t.arr}</span>
+          </div>
+          <div class="mt-4 text-xs font-semibold text-center py-2 rounded-lg" style="background:${text};color:${surface};">Book Now →</div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // ===== SEARCH =====
+    let lastSearchResults = [];
+
+    function heroSearch() {
+      document.getElementById('search-from').value = document.getElementById('hero-from').value;
+      document.getElementById('search-to').value = document.getElementById('hero-to').value;
+      document.getElementById('search-date').value = document.getElementById('hero-date').value;
+      switchView('search');
+      performSearch();
+    }
+
+    function performSearch() {
+      const from = document.getElementById('search-from').value;
+      const to = document.getElementById('search-to').value;
+      const cls = document.getElementById('search-class').value;
+
+      lastSearchResults = TRAINS.filter(t => {
+        if (from && t.from !== from) return false;
+        if (to && t.to !== to) return false;
+        return true;
+      });
+
+      renderSearchResults();
+    }
+
+    function renderSearchResults() {
+      const container = document.getElementById('search-results');
+      const cfg = window.elementSdk.config || defaultConfig;
+      const surface = cfg.surface_color || defaultConfig.surface_color;
+      const text = cfg.text_color || defaultConfig.text_color;
+      const primary = cfg.primary_action_color || defaultConfig.primary_action_color;
+
+      if (lastSearchResults.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12">
+            <i data-lucide="search-x" style="width:48px;height:48px;color:#D1D5DB;margin:0 auto 12px;display:block;"></i>
+            <p class="text-sm" style="color:#6B7280;">No trains found. Try different stations or search all.</p>
+            <button onclick="document.getElementById('search-from').value='';document.getElementById('search-to').value='';performSearch();" class="mt-3 text-sm font-medium underline" style="color:${text};">Show all trains</button>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="text-sm mb-3" style="color:#6B7280;">${lastSearchResults.length} train${lastSearchResults.length !== 1 ? 's' : ''} found</div>
+        <div class="flex flex-col gap-3">
+          ${lastSearchResults.map(t => `
+            <div class="train-card rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4" style="background:${surface};box-shadow:0 2px 12px rgba(0,0,0,0.06);">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background:${primary}22;color:${primary};">${t.id}</span>
+                  <span class="font-heading text-base font-bold" style="color:${text};">${t.name}</span>
+                </div>
+                <div class="flex items-center gap-4 mt-2">
+                  <div class="text-center">
+                    <div class="text-lg font-bold" style="color:${text};">${t.dep}</div>
+                    <div class="text-xs" style="color:#6B7280;">${t.from}</div>
+                  </div>
+                  <div class="flex-1 flex items-center gap-1 px-2">
+                    <div class="flex-1 border-t border-dashed" style="border-color:#D1D5DB;"></div>
+                    <span class="text-xs px-2 py-0.5 rounded-full" style="background:${primary}11;color:${primary};">${t.duration}</span>
+                    <div class="flex-1 border-t border-dashed" style="border-color:#D1D5DB;"></div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-lg font-bold" style="color:${text};">${t.arr}</div>
+                    <div class="text-xs" style="color:#6B7280;">${t.to}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-2">
+                <div class="text-right">
+                  <div class="text-xs" style="color:#6B7280;">Starting from</div>
+                  <div class="text-lg font-bold font-heading" style="color:${text};">₹450</div>
+                </div>
+                <button onclick="openBookingModal('${t.id}')" class="px-5 py-2 rounded-lg text-sm font-semibold transition-colors" style="background:${primary};color:${text};">Book Now</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+      lucide.createIcons();
+    }
+
+    // ===== BOOKING MODAL =====
+    function openBookingModal(trainId) {
+      const train = TRAINS.find(t => t.id === trainId);
+      if (!train) return;
+      currentBookingTrain = train;
+
+      const cfg = window.elementSdk.config || defaultConfig;
+      const text = cfg.text_color || defaultConfig.text_color;
+      const primary = cfg.primary_action_color || defaultConfig.primary_action_color;
+
+      document.getElementById('modal-train-info').innerHTML = `
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background:${primary}22;color:${primary};">${train.id}</span>
+          <span class="font-heading font-bold" style="color:${text};">${train.name}</span>
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color:#6B7280;">
+          <span>${train.from}</span>
+          <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+          <span>${train.to}</span>
+          <span class="ml-auto">${train.dep} → ${train.arr}</span>
+        </div>`;
+
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('modal-date').value = document.getElementById('search-date').value || today;
+      document.getElementById('modal-date').min = today;
+      document.getElementById('modal-class').value = 'Sleeper';
+      updateModalFare();
+
+      document.getElementById('booking-modal').classList.remove('hidden');
+      document.getElementById('booking-modal').style.display = 'flex';
+      lucide.createIcons();
+    }
+
+    function closeBookingModal() {
+      document.getElementById('booking-modal').classList.add('hidden');
+      document.getElementById('booking-modal').style.display = '';
+      document.getElementById('passenger-name').value = '';
+      document.getElementById('passenger-email').value = '';
+      currentBookingTrain = null;
+    }
+
+    document.getElementById('modal-class').addEventListener('change', updateModalFare);
+    function updateModalFare() {
+      const cls = document.getElementById('modal-class').value;
+      const fare = CLASS_FARES[cls] || 450;
+      document.getElementById('modal-fare').textContent = '₹' + fare.toLocaleString();
+    }
+
+    async function confirmBooking() {
+      if (!currentUser) {
+        showToast('Please login to continue booking', 'error');
+        openAuthModal('login');
+        return;
+      }
+      const name = document.getElementById('passenger-name').value.trim();
+      const email = document.getElementById('passenger-email').value.trim();
+      const date = document.getElementById('modal-date').value;
+      const cls = document.getElementById('modal-class').value;
+
+      if (!name) { showToast('Please enter passenger name', 'error'); return; }
+      if (!email || !email.includes('@')) { showToast('Please enter a valid email', 'error'); return; }
+      if (!date) { showToast('Please select a travel date', 'error'); return; }
+      if (!currentBookingTrain) return;
+
+      if (allBookings.length >= 999) {
+        showToast('Booking limit reached (999). Please cancel some bookings first.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('confirm-book-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span> Booking...';
+
+      const fare = CLASS_FARES[cls] || 450;
+      const pnr = 'PNR' + Date.now().toString(36).toUpperCase();
+
+      const result = await window.dataSdk.create({
+        type: 'booking',
+        passenger_name: name,
+        email: email,
+        train_id: currentBookingTrain.id,
+        train_name: currentBookingTrain.name,
+        from_station: currentBookingTrain.from,
+        to_station: currentBookingTrain.to,
+        departure: currentBookingTrain.dep,
+        arrival: currentBookingTrain.arr,
+        travel_date: date,
+        seat_class: cls,
+        fare: fare,
+        status: 'confirmed',
+        booked_at: new Date().toISOString(),
+        pnr: pnr
+      });
+
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="ticket" style="width:16px;height:16px;"></i> Confirm Booking';
+      lucide.createIcons();
+
+      if (result.isOk) {
+        showToast('Booking confirmed! PNR: ' + pnr, 'success');
+        closeBookingModal();
+        switchView('bookings');
+      } else {
+        showToast('Booking failed. Please try again.', 'error');
+      }
+    }
+
+    // ===== BOOKINGS LIST =====
+    function renderBookings() {
+      const container = document.getElementById('bookings-list');
+      const cfg = window.elementSdk.config || defaultConfig;
+      const surface = cfg.surface_color || defaultConfig.surface_color;
+      const text = cfg.text_color || defaultConfig.text_color;
+      const primary = cfg.primary_action_color || defaultConfig.primary_action_color;
+
+      if (allBookings.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 rounded-xl" style="background:${surface};box-shadow:0 2px 12px rgba(0,0,0,0.06);">
+            <i data-lucide="ticket" style="width:48px;height:48px;color:#D1D5DB;margin:0 auto 12px;display:block;"></i>
+            <p class="font-heading text-lg font-bold mb-1" style="color:${text};">No bookings yet</p>
+            <p class="text-sm mb-4" style="color:#6B7280;">Search for a train and book your first journey!</p>
+            <button onclick="switchView('search')" class="px-5 py-2 rounded-lg text-sm font-semibold" style="background:${primary};color:${text};">Search Trains</button>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      const sorted = [...allBookings].sort((a, b) => new Date(b.booked_at) - new Date(a.booked_at));
+
+      container.innerHTML = `<div class="flex flex-col gap-3">
+        ${sorted.map(b => {
+          const isCancelled = b.status === 'cancelled';
+          const statusColor = isCancelled ? '#DC2626' : '#059669';
+          const statusBg = isCancelled ? '#FEE2E2' : '#D1FAE5';
+          return `
+          <div class="booking-row rounded-xl p-5 transition-colors" style="background:${surface};box-shadow:0 2px 12px rgba(0,0,0,0.06);${isCancelled ? 'opacity:0.7;' : ''}" data-booking-id="${b.__backendId}">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2 flex-wrap">
+                  <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded" style="background:${text}11;color:${text};">${b.pnr}</span>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background:${statusBg};color:${statusColor};">${isCancelled ? 'Cancelled' : 'Confirmed'}</span>
+                  <span class="text-xs" style="color:#6B7280;">${b.seat_class}</span>
+                </div>
+                <div class="font-heading font-bold" style="color:${text};">${b.train_name} <span class="text-xs font-body font-normal" style="color:#6B7280;">(${b.train_id})</span></div>
+                <div class="flex items-center gap-2 mt-1 text-sm" style="color:#6B7280;">
+                  <span>${b.from_station}</span>
+                  <i data-lucide="arrow-right" style="width:12px;height:12px;"></i>
+                  <span>${b.to_station}</span>
+                </div>
+                <div class="flex items-center gap-4 mt-2 text-xs" style="color:#6B7280;">
+                  <span><i data-lucide="calendar" style="width:12px;height:12px;display:inline;vertical-align:-2px;"></i> ${b.travel_date}</span>
+                  <span><i data-lucide="clock" style="width:12px;height:12px;display:inline;vertical-align:-2px;"></i> ${b.departure} → ${b.arrival}</span>
+                  <span><i data-lucide="user" style="width:12px;height:12px;display:inline;vertical-align:-2px;"></i> ${b.passenger_name}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <div class="font-heading text-lg font-bold" style="color:${text};">₹${Number(b.fare).toLocaleString()}</div>
+                </div>
+                ${!isCancelled ? `<button onclick="openCancelModal('${b.__backendId}')" class="px-3 py-2 rounded-lg text-xs font-medium border transition-colors" style="border-color:#FCA5A5;color:#DC2626;" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='transparent'">Cancel</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+      lucide.createIcons();
+    }
+
+    // ===== CANCEL FLOW =====
+    function openCancelModal(backendId) {
+      pendingCancelRecord = allBookings.find(b => b.__backendId === backendId);
+      if (!pendingCancelRecord) return;
+      document.getElementById('cancel-modal-text').textContent = `Cancel booking ${pendingCancelRecord.pnr} for ${pendingCancelRecord.train_name}?`;
+      document.getElementById('cancel-modal').classList.remove('hidden');
+      document.getElementById('cancel-modal').style.display = 'flex';
+    }
+
+    function closeCancelModal() {
+      document.getElementById('cancel-modal').classList.add('hidden');
+      document.getElementById('cancel-modal').style.display = '';
+      pendingCancelRecord = null;
+    }
+
+    async function executeCancellation() {
+      if (!pendingCancelRecord) return;
+      const btn = document.getElementById('cancel-confirm-btn');
+      btn.disabled = true;
+      btn.textContent = 'Cancelling...';
+
+      const updated = { ...pendingCancelRecord, status: 'cancelled' };
+      const result = await window.dataSdk.update(updated);
+
+      btn.disabled = false;
+      btn.textContent = 'Yes, Cancel';
+
+      if (result.isOk) {
+        showToast('Booking cancelled successfully', 'success');
+      } else {
+        showToast('Failed to cancel booking', 'error');
+      }
+      closeCancelModal();
+    }
+
+    // ===== INIT =====
+    populateStationSelects();
+    currentUser = loadCurrentUser();
+    updateAuthUI();
+    renderPopularRoutes();
+    lastSearchResults = [...TRAINS];
+    renderSearchResults();
+    switchView('home');
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e59073384667f4c',t:'MTc3NTA2MTU0OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html

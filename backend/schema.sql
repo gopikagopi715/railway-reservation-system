@@ -1,0 +1,44 @@
+-- Railway reservation — MySQL schema
+
+CREATE TABLE IF NOT EXISTS stations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS trains (
+  id VARCHAR(50) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  from_station VARCHAR(255) NOT NULL,
+  to_station VARCHAR(255) NOT NULL,
+  dep VARCHAR(50) NOT NULL,
+  arr VARCHAR(50) NOT NULL,
+  duration VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  type VARCHAR(50) NOT NULL DEFAULT 'booking',
+  passenger_name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  train_id VARCHAR(50) NOT NULL,
+  train_name VARCHAR(255) NOT NULL,
+  from_station VARCHAR(255) NOT NULL,
+  to_station VARCHAR(255) NOT NULL,
+  departure VARCHAR(50) NOT NULL,
+  arrival VARCHAR(50) NOT NULL,
+  travel_date VARCHAR(50) NOT NULL,
+  seat_class VARCHAR(50) NOT NULL,
+  fare DECIMAL(10, 2) NOT NULL,
+  status VARCHAR(50) NOT NULL DEFAULT 'confirmed',
+  booked_at VARCHAR(100) NOT NULL,
+  pnr VARCHAR(100) NOT NULL UNIQUE,
+  FOREIGN KEY (train_id) REFERENCES trains(id)
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  created_at VARCHAR(100) NOT NULL
+);
